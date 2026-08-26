@@ -1,0 +1,3023 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>پاسبان - مدیریت گروه</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
+    <style>
+        /* ============================================================
+           RESET & VARIABLES
+           ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #f0f4ff;
+            --card: rgba(255, 255, 255, 0.92);
+            --card-border: rgba(255, 255, 255, 0.5);
+            --text: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+            --shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.10);
+            --radius: 24px;
+            --radius-sm: 14px;
+            --accent: #4f7df3;
+            --accent-light: #7a9cf5;
+            --accent-gradient: linear-gradient(135deg, #4f7df3, #7a9cf5);
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --font: 'Vazirmatn', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --card: rgba(30, 41, 59, 0.92);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            --shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.7);
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.06);
+        }
+
+        html {
+            font-size: 16px;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            transition: background var(--transition), color var(--transition);
+            direction: rtl;
+        }
+
+        .app {
+            max-width: 420px;
+            width: 100%;
+            min-height: 100vh;
+            background: var(--bg);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            transition: background var(--transition);
+        }
+
+        /* ============================================================
+           PAGES (SPA with #hash)
+           ============================================================ */
+        .page {
+            display: none;
+            flex: 1;
+            padding: 24px 16px 32px;
+            animation: fadeSlide 0.3s ease;
+        }
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============================================================
+           PAGE HEADER (for sub-pages with back button)
+           ============================================================ */
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 4px 0 16px 0;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--card-border);
+        }
+        .page-header .back-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--text);
+            padding: 0 2px;
+            line-height: 1;
+        }
+        .page-header .title {
+            font-size: 20px;
+            font-weight: 700;
+            flex: 1;
+        }
+
+        /* ============================================================
+           CENTERED BOX (for login, session, code, groups)
+           ============================================================ */
+        .center-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 80vh;
+            padding: 12px 0;
+        }
+
+        .center-box {
+            width: 100%;
+            max-width: 360px;
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 28px 20px;
+            border: 1px solid var(--card-border);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(8px);
+        }
+
+        .page-icon {
+            font-size: 52px;
+            margin-bottom: 4px;
+            display: block;
+            text-align: center;
+        }
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+        .page-desc {
+            color: var(--text-secondary);
+            font-size: 14px;
+            text-align: center;
+            max-width: 280px;
+            margin: 0 auto 24px;
+        }
+
+        /* ============================================================
+           ACCEPT PAGE (قوانین سشن)
+           ============================================================ */
+        #page-accept .rules-box {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 28px 20px;
+            border: 1px solid var(--card-border);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(8px);
+            max-width: 360px;
+            width: 100%;
+            text-align: center;
+        }
+        #page-accept .rules-box .icon {
+            font-size: 56px;
+            margin-bottom: 12px;
+        }
+        #page-accept .rules-box h2 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        #page-accept .rules-box .text {
+            font-size: 15px;
+            line-height: 1.9;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            text-align: justify;
+        }
+        #page-accept .rules-box .text strong {
+            color: var(--text);
+        }
+        #page-accept .rules-box .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-direction: column;
+        }
+        #page-accept .rules-box .btn-group .btn-accept {
+            background: var(--accent-gradient);
+            color: #fff;
+            border: none;
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 16px;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 6px 20px rgba(79, 125, 243, 0.25);
+        }
+        #page-accept .rules-box .btn-group .btn-accept:hover {
+            transform: translateY(-2px);
+        }
+        #page-accept .rules-box .btn-group .btn-reject {
+            background: transparent;
+            color: var(--danger);
+            border: 2px solid var(--danger);
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 16px;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        #page-accept .rules-box .btn-group .btn-reject:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        /* ============================================================
+           PHONE LOGIN PAGE
+           ============================================================ */
+        #page-phone-login .phone-input {
+            direction: ltr;
+            text-align: left;
+            letter-spacing: 1px;
+            font-size: 18px;
+        }
+        #page-phone-login .code-input {
+            direction: ltr;
+            text-align: center;
+            letter-spacing: 8px;
+            font-size: 24px !important;
+            font-weight: 700;
+        }
+        #page-phone-login .btn-phone {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: var(--accent-gradient);
+            color: #fff;
+            font-weight: 700;
+            font-size: 16px;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 6px 20px rgba(79, 125, 243, 0.25);
+            margin-top: 6px;
+        }
+        #page-phone-login .btn-phone:hover {
+            transform: translateY(-2px);
+        }
+        #page-phone-login .btn-phone:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        #page-phone-login .btn-verify {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: var(--success);
+            color: #fff;
+            font-weight: 700;
+            font-size: 16px;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.25);
+            margin-top: 6px;
+        }
+        #page-phone-login .btn-verify:hover {
+            transform: translateY(-2px);
+        }
+        #page-phone-login .btn-verify:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        #page-phone-login .btn-back {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--card-border);
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 16px;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 8px;
+        }
+        #page-phone-login .btn-back:hover {
+            background: var(--glass-bg);
+        }
+        .phone-status {
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 12px;
+            padding: 8px;
+            border-radius: 8px;
+        }
+        .phone-status.error {
+            color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+        }
+        .phone-status.success {
+            color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+        .phone-status.info {
+            color: var(--accent);
+            background: rgba(79, 125, 243, 0.1);
+        }
+        .phone-status .session-box {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: var(--text);
+            direction: ltr;
+            text-align: left;
+            max-height: 120px;
+            overflow-y: auto;
+            border: 1px solid var(--card-border);
+        }
+        .phone-status .copy-btn {
+            margin-top: 8px;
+            padding: 6px 16px;
+            border: none;
+            border-radius: 30px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 13px;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .phone-status .copy-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* ============================================================
+           FORM ELEMENTS
+           ============================================================ */
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--card-border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 15px;
+            font-family: var(--font);
+            transition: var(--transition);
+            resize: vertical;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(79, 125, 243, 0.12);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: var(--accent-gradient);
+            color: #fff;
+            font-weight: 700;
+            font-size: 16px;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 6px 20px rgba(79, 125, 243, 0.25);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(79, 125, 243, 0.35);
+        }
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-success {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: var(--success);
+            color: #fff;
+            font-weight: 700;
+            font-size: 16px;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.25);
+        }
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(16, 185, 129, 0.35);
+        }
+
+        .btn-danger {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: var(--danger);
+            color: #fff;
+            font-weight: 700;
+            font-size: 16px;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.25);
+        }
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(239, 68, 68, 0.35);
+        }
+
+        .copy-btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 8px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 14px;
+            font-family: var(--font);
+            transition: var(--transition);
+            margin-top: 8px;
+            display: inline-block;
+        }
+        .copy-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(79, 125, 243, 0.3);
+        }
+
+        .form-msg {
+            margin-top: 12px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+        .form-msg.error {
+            color: var(--danger);
+        }
+        .form-msg.success {
+            color: var(--success);
+        }
+
+        /* ============================================================
+           AUTH PAGE (login/register)
+           ============================================================ */
+        #page-auth .logo {
+            font-size: 38px;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            margin-bottom: 2px;
+        }
+        #page-auth .sub {
+            color: var(--text-secondary);
+            font-size: 15px;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .auth-toggle {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 20px;
+            background: var(--bg);
+            border-radius: 40px;
+            padding: 4px;
+        }
+        .auth-toggle button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 30px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 14px;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .auth-toggle button.active {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(79, 125, 243, 0.3);
+        }
+
+        /* ============================================================
+           GROUP LIST
+           ============================================================ */
+        .group-list {
+            width: 100%;
+            max-width: 360px;
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 16px;
+            border: 1px solid var(--card-border);
+            box-shadow: var(--shadow);
+            max-height: 420px;
+            overflow-y: auto;
+        }
+        .group-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+            margin-bottom: 8px;
+            border: 1px solid var(--card-border);
+            transition: all var(--transition);
+        }
+        .group-item:hover {
+            transform: translateX(-4px);
+            border-color: var(--accent);
+            box-shadow: 0 4px 12px rgba(79, 125, 243, 0.12);
+        }
+        .group-item .name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .group-item .id {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        .select-btn {
+            padding: 6px 16px;
+            border: none;
+            border-radius: 30px;
+            background: var(--accent-gradient);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .select-btn:hover {
+            transform: scale(1.05);
+        }
+        .no-group {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 24px 0;
+            font-size: 14px;
+        }
+        .no-group .retry-btn {
+            margin-top: 12px;
+            padding: 8px 24px;
+            border: none;
+            border-radius: 30px;
+            background: var(--accent-gradient);
+            color: #fff;
+            font-family: var(--font);
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* ============================================================
+           CODE DISPLAY
+           ============================================================ */
+        .code-display {
+            background: var(--bg);
+            border: 2px dashed var(--accent);
+            border-radius: var(--radius-sm);
+            padding: 24px 16px;
+            text-align: center;
+            margin: 8px 0 20px;
+        }
+        .code-display .label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        .code-display .code {
+            font-size: 48px;
+            font-weight: 800;
+            color: var(--accent);
+            letter-spacing: 14px;
+            font-family: 'Courier New', monospace;
+            background: #fff;
+            padding: 10px 16px;
+            border-radius: 10px;
+            display: inline-block;
+            border: 2px solid var(--accent-light);
+            word-break: break-all;
+        }
+        .code-display .hint {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 14px;
+            line-height: 1.8;
+        }
+        .code-display .hint .highlight {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* ============================================================
+           HOME PAGE
+           ============================================================ */
+        .home-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            border: 1px solid var(--card-border);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(8px);
+            margin-bottom: 16px;
+        }
+        .home-top .user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .home-top .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 20px;
+            color: #fff;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(79, 125, 243, 0.25);
+        }
+        .home-top .user .name {
+            font-size: 16px;
+            font-weight: 700;
+        }
+        .home-top .user .sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        .home-top .user .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            background: #94a3b8;
+            flex-shrink: 0;
+            transition: background 0.3s;
+        }
+        .home-top .user .status-dot.online {
+            background: var(--success);
+        }
+        .home-top .user .status-dot.offline {
+            background: var(--danger);
+        }
+        .home-top .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .home-top .actions button {
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 30px;
+            border: 1px solid var(--card-border);
+            background: var(--glass-bg);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-family: var(--font);
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .home-top .actions button:hover {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+        .home-top .actions button.danger:hover {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: #fff;
+        }
+
+        .group-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 18px 18px;
+            border: 1px solid var(--card-border);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(8px);
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .group-card .info {
+            flex: 1;
+        }
+        .group-card .label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+        .group-card .group-name {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .group-card .badge {
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .badge.active {
+            background: var(--success);
+            color: #fff;
+        }
+        .badge.inactive {
+            background: var(--danger);
+            color: #fff;
+        }
+        .badge.owner {
+            background: var(--warning);
+            color: #2d3436;
+        }
+        .badge.waiting {
+            background: #f39c12;
+            color: #fff;
+        }
+
+        .change-group-btn {
+            background: transparent;
+            border: 1.5px solid var(--accent);
+            color: var(--accent);
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .change-group-btn:hover {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        /* Owner status box */
+        .owner-status-box {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            border: 1px solid var(--card-border);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(8px);
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        .owner-status-box .status-icon {
+            font-size: 36px;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .owner-status-box .status-text {
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .owner-status-box .status-text.owner {
+            color: var(--success);
+        }
+        .owner-status-box .status-text.waiting {
+            color: #f39c12;
+        }
+        .owner-status-box .status-text.not-owner {
+            color: var(--danger);
+        }
+        .owner-status-box .sub-text {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .btn-start {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: var(--radius);
+            background: var(--accent-gradient);
+            color: #fff;
+            font-weight: 700;
+            font-size: 18px;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 8px 28px rgba(79, 125, 243, 0.3);
+            margin-bottom: 12px;
+        }
+        .btn-start:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 36px rgba(79, 125, 243, 0.4);
+        }
+
+        .btn-stop {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: var(--radius);
+            background: var(--danger);
+            color: #fff;
+            font-weight: 700;
+            font-size: 18px;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 8px 28px rgba(239, 68, 68, 0.3);
+            margin-bottom: 20px;
+        }
+        .btn-stop:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 36px rgba(239, 68, 68, 0.4);
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .menu-item {
+            background: var(--card);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm);
+            padding: 18px 12px;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: all var(--transition);
+            text-align: center;
+        }
+        .menu-item:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-light);
+            box-shadow: var(--shadow-hover);
+        }
+        .menu-item .icon {
+            font-size: 30px;
+        }
+        .menu-item .label {
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        /* ============================================================
+           SETTINGS SECTIONS (filters, learning, admins, specials, mutes)
+           ============================================================ */
+        .settings-section {
+            margin-bottom: 20px;
+        }
+
+        .settings-card {
+            background: var(--card);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            box-shadow: var(--shadow);
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .settings-card .label {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .toggle-switch {
+            width: 48px;
+            height: 28px;
+            background: var(--text-muted);
+            border-radius: 40px;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            flex-shrink: 0;
+        }
+        .toggle-switch.active {
+            background: var(--accent);
+        }
+        .toggle-switch .thumb {
+            width: 22px;
+            height: 22px;
+            background: #fff;
+            border-radius: 50%;
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            transition: var(--transition);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+        .toggle-switch.active .thumb {
+            right: 23px;
+        }
+
+        .add-row {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .add-row .row-input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid var(--card-border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            font-family: var(--font);
+            transition: var(--transition);
+        }
+        .add-row .row-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(79, 125, 243, 0.10);
+        }
+        .add-row .btn-add {
+            padding: 12px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: var(--accent-gradient);
+            color: #fff;
+            font-weight: 600;
+            font-size: 15px;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+        }
+        .add-row .btn-add:hover {
+            transform: scale(1.02);
+        }
+
+        .item-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .item-list .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+            margin-bottom: 6px;
+            border: 1px solid var(--card-border);
+        }
+        .item-list .item .text {
+            font-size: 14px;
+            color: var(--text);
+            word-break: break-word;
+            flex: 1;
+        }
+        .item-list .item .remove-btn {
+            background: var(--danger);
+            color: #fff;
+            border: none;
+            padding: 2px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+        .item-list .item .remove-btn:hover {
+            transform: scale(1.05);
+        }
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 30px 0;
+            font-size: 14px;
+        }
+
+        .clear-all-btn {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--danger);
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: var(--danger);
+            font-weight: 600;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 8px;
+        }
+        .clear-all-btn:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        /* ============================================================
+           TOAST
+           ============================================================ */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            width: 90%;
+            max-width: 380px;
+            pointer-events: none;
+        }
+        .toast {
+            padding: 12px 18px;
+            border-radius: var(--radius-sm);
+            background: var(--card);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border);
+            color: var(--text);
+            width: 100%;
+            pointer-events: auto;
+            transform: translateY(-30px) scale(0.9);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+            box-shadow: var(--shadow-hover);
+            font-family: var(--font);
+        }
+        .toast.show {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+        .toast.success {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--success);
+        }
+        .toast.error {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.12);
+            color: var(--danger);
+        }
+        .toast.info {
+            border-color: var(--accent);
+            background: rgba(79, 125, 243, 0.12);
+            color: var(--accent);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ============================================================
+           RESPONSIVE TWEAKS
+           ============================================================ */
+        @media (max-width: 400px) {
+            .home-top {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .home-top .actions {
+                justify-content: flex-start;
+            }
+            .group-card {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .group-card .actions {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .code-display .code {
+                font-size: 32px;
+                letter-spacing: 8px;
+                padding: 8px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app" id="app">
+
+        <!-- ============================================================
+        PAGE: AUTH (login / register)
+        ============================================================ -->
+        <div class="page active" id="page-auth">
+            <div class="center-wrapper">
+                <div class="logo">پاسبان</div>
+                <div class="sub">ورود یا ثبت نام کنید</div>
+                <div class="center-box">
+                    <div class="auth-toggle">
+                        <button class="active" id="loginTab" onclick="setAuthMode('login')">ورود</button>
+                        <button id="registerTab" onclick="setAuthMode('register')">ثبت نام</button>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="authUser" placeholder="نام کاربری" />
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="authPass" placeholder="رمز عبور" />
+                    </div>
+                    <button class="btn-primary" id="authBtn" onclick="authSubmit()">ورود</button>
+                    <div id="authMsg" class="form-msg"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        PAGE: ACCEPT (قوانین)
+        ============================================================ -->
+        <div class="page" id="page-accept">
+            <div class="center-wrapper">
+                <div class="rules-box">
+                    <div class="icon">🔐</div>
+                    <h2>توجه مهم</h2>
+                    <div class="text">
+                        <strong>ما به امنیت شما اهمیت می‌دهیم.</strong><br /><br />
+                        برای استفاده از ربات، باید با شماره موبایل خود وارد شوید.<br /><br />
+                        شماره موبایل شما <strong>فقط برای احراز هویت</strong> استفاده می‌شود و <strong>هیچ دسترسی به پیام‌های خصوصی، اطلاعات حساب یا سایر گروه‌های شما</strong> نخواهد داشت.<br /><br />
+                        ما به‌هیچ‌وجه از اطلاعات شما سوءاستفاده نمی‌کنیم و تمام اطلاعات شما <strong>نزد خودتان</strong> باقی می‌ماند.<br /><br />
+                        <strong>آیا با این شرایط موافقید؟</strong>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn-accept" onclick="acceptRules()">✅ می‌پذیرم</button>
+                        <button class="btn-reject" onclick="rejectRules()">❌ نمی‌پذیرم</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        PAGE: PHONE LOGIN (ورود با شماره موبایل)
+        ============================================================ -->
+        <div class="page" id="page-phone-login">
+            <div class="center-wrapper">
+                <span class="page-icon">📱</span>
+                <div class="page-title">ورود با شماره موبایل</div>
+                <div class="page-desc">برای دریافت سشن، شماره موبایل خود را وارد کنید</div>
+                <div class="center-box">
+                    <!-- مرحله ۱: شماره موبایل -->
+                    <div id="phoneStep">
+                        <div class="form-group">
+                            <label>📱 شماره موبایل</label>
+                            <input type="text" id="phoneInput" class="phone-input" placeholder="09123456789" dir="ltr" />
+                        </div>
+                        <button class="btn-phone" id="sendCodeBtn" onclick="sendPhoneCode()">
+                            📤 دریافت کد تایید
+                        </button>
+                        <div id="phoneStatus" class="phone-status"></div>
+                    </div>
+
+                    <!-- مرحله ۲: کد تایید (مخفی در ابتدا) -->
+                    <div id="codeStep" class="hidden">
+                        <div class="form-group">
+                            <label>🔐 کد تایید</label>
+                            <input type="text" id="codeInput" class="code-input" placeholder="۱۲۳۴۵۶" maxlength="8" dir="ltr" />
+                        </div>
+                        <button class="btn-verify" id="verifyBtn" onclick="verifyPhoneCode()">
+                            ✅ تایید کد
+                        </button>
+                        <button class="btn-back" onclick="backToPhoneStep()">
+                            ← بازگشت
+                        </button>
+                        <div id="codeStatus" class="phone-status"></div>
+                    </div>
+
+                    <!-- مرحله ۳: نمایش سشن -->
+                    <div id="sessionResult" class="hidden">
+                        <div class="phone-status success" style="padding:0;">
+                            ✅ سشن شما با موفقیت دریافت شد!
+                        </div>
+                        <div class="phone-status" style="padding:0;margin-top:10px;">
+                            <div class="session-box" id="sessionDisplay">در حال دریافت...</div>
+                            <button class="copy-btn" onclick="copySession()" style="margin-top:8px;">📋 کپی سشن</button>
+                            <button class="btn-primary" style="margin-top:10px;" onclick="goHomeAfterLogin()">
+                                🏠 رفتن به خانه
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        PAGE: GROUP SELECT
+        ============================================================ -->
+        <div class="page" id="page-groups">
+            <div class="center-wrapper">
+                <span class="page-icon">📁</span>
+                <div class="page-title">انتخاب گروه</div>
+                <div class="page-desc">گروه مورد نظر خود را انتخاب کنید</div>
+                <div class="group-list" id="groupsContainer">
+                    <div class="no-group">⏳ در حال بارگذاری...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        PAGE: CODE (verification code for ownership)
+        ============================================================ -->
+        <div class="page" id="page-code">
+            <div class="center-wrapper">
+                <span class="page-icon">🔑</span>
+                <div class="page-title" id="codeTitle">گروه انتخاب شد</div>
+                <div class="page-desc" id="codeDesc">کد زیر را کپی کنید و در گروه ارسال کنید</div>
+                <div class="center-box">
+                    <div class="code-display">
+                        <div class="label">🔐 کد تایید مالکیت</div>
+                        <div class="code" id="verificationCode">------</div>
+                        <button class="copy-btn" onclick="copyCode()">📋 کپی کد</button>
+                        <div class="hint">
+                            ⏱️ این کد تا <span class="highlight">۵ دقیقه</span> اعتبار دارد<br />
+                            📤 کد را در گروه ارسال کنید تا <span class="highlight">مالک</span> شوید
+                        </div>
+                    </div>
+                    <button class="btn-success" onclick="goHomeAfterCode()">✅ رفتن به خانه</button>
+                    <div id="codeMsg" class="form-msg"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        PAGE: HOME (main dashboard)
+        ============================================================ -->
+        <div class="page" id="page-home">
+            <!-- top bar: user info + actions -->
+            <div class="home-top">
+                <div class="user">
+                    <div class="avatar" id="homeAvatar">👤</div>
+                    <div>
+                        <div class="name" id="homeName">کاربر</div>
+                        <div class="sub" id="homeStatus">بدون گروه</div>
+                    </div>
+                    <span class="status-dot" id="statusDot"></span>
+                </div>
+                <div class="actions">
+                    <button onclick="changePhoneLogin()">📱 تغییر شماره</button>
+                    <button class="danger" onclick="logout()">🚪 خروج</button>
+                </div>
+            </div>
+
+            <!-- group card -->
+            <div class="group-card">
+                <div class="info">
+                    <div class="label">گروه انتخاب شده</div>
+                    <div class="group-name" id="groupTitle">هیچ</div>
+                </div>
+                <div class="actions">
+                    <span class="badge inactive" id="groupBadge">غیرفعال</span>
+                    <button class="change-group-btn" onclick="changeGroup()">تغییر گروه</button>
+                </div>
+            </div>
+
+            <!-- owner status -->
+            <div class="owner-status-box" id="ownerStatusBox">
+                <span class="status-icon" id="ownerIcon">⏳</span>
+                <div class="status-text waiting" id="ownerStatusText">در انتظار تایید مالکیت...</div>
+                <div class="sub-text" id="ownerSubText">کد را در گروه ارسال کنید تا مالک شوید</div>
+            </div>
+
+            <!-- start / stop buttons -->
+            <button class="btn-start" id="btnStart" onclick="startActivity()">▶ شروع فعالیت</button>
+            <button class="btn-stop" id="btnStop" onclick="stopRobot()">⏹ خاموش کردن ربات</button>
+
+            <!-- menu grid -->
+            <div class="menu-grid">
+                <div class="menu-item" onclick="navigateTo('page-locks')">
+                    <div class="icon">🔒</div>
+                    <div class="label">قفل‌ها</div>
+                </div>
+                <div class="menu-item" onclick="navigateTo('page-filters')">
+                    <div class="icon">🧹</div>
+                    <div class="label">فیلتر</div>
+                </div>
+                <div class="menu-item" onclick="navigateTo('page-learning')">
+                    <div class="icon">🧠</div>
+                    <div class="label">یادگیری</div>
+                </div>
+                <div class="menu-item" onclick="navigateTo('page-admins')">
+                    <div class="icon">👑</div>
+                    <div class="label">ادمین‌ها</div>
+                </div>
+                <div class="menu-item" onclick="navigateTo('page-specials')">
+                    <div class="icon">⭐</div>
+                    <div class="label">ویژه‌ها</div>
+                </div>
+                <div class="menu-item" onclick="navigateTo('page-mutes')">
+                    <div class="icon">🤐</div>
+                    <div class="label">سکوت‌ها</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        PAGE: LOCKS
+        ============================================================ -->
+        <div class="page" id="page-locks">
+            <div class="page-header">
+                <button class="back-btn" onclick="navigateTo('page-home')">←</button>
+                <span class="title">🔒 قفل‌ها</span>
+            </div>
+            <div class="settings-section" id="locksContainer">
+                <div class="empty-state">⏳ در حال بارگذاری...</div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        PAGE: FILTERS
+        ============================================================ -->
+        <div class="page" id="page-filters">
+            <div class="page-header">
+                <button class="back-btn" onclick="navigateTo('page-home')">←</button>
+                <span class="title">🧹 فیلتر کلمات</span>
+            </div>
+            <div class="settings-section">
+                <div class="add-row">
+                    <input class="row-input" type="text" id="filterInput" placeholder="کلمه..." />
+                    <button class="btn-add" onclick="addFilter()">➕ افزودن کلمه</button>
+                </div>
+                <div class="item-list" id="filtersList">
+                    <div class="empty-state">هیچ کلمه‌ای فیلتر نشده</div>
+                </div>
+                <button class="clear-all-btn" onclick="clearAllFilters()">🗑️ پاک کردن همه</button>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        PAGE: LEARNING (three separate rows)
+        ============================================================ -->
+        <div class="page" id="page-learning">
+            <div class="page-header">
+                <button class="back-btn" onclick="navigateTo('page-home')">←</button>
+                <span class="title">🧠 یادگیری</span>
+            </div>
+            <div class="settings-section">
+                <div class="add-row">
+                    <input class="row-input" type="text" id="learnTrigger" placeholder="کلمه..." />
+                    <input class="row-input" type="text" id="learnResponse" placeholder="متن پاسخ..." />
+                    <button class="btn-add" onclick="addLearning()">➕ ثبت یادگیری</button>
+                </div>
+                <div class="item-list" id="learningList">
+                    <div class="empty-state">هیچ چیزی یاد گرفته نشده</div>
+                </div>
+                <button class="clear-all-btn" onclick="clearAllLearning()">🗑️ پاک کردن همه</button>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        PAGE: ADMINS
+        ============================================================ -->
+        <div class="page" id="page-admins">
+            <div class="page-header">
+                <button class="back-btn" onclick="navigateTo('page-home')">←</button>
+                <span class="title">👑 ادمین‌ها</span>
+            </div>
+            <div class="settings-section">
+                <div class="add-row">
+                    <input class="row-input" type="text" id="adminInput" placeholder="یوزرنیم یا آیدی عددی..." />
+                    <button class="btn-add" onclick="addAdmin()">➕ افزودن ادمین</button>
+                </div>
+                <div class="item-list" id="adminsList">
+                    <div class="empty-state">هیچ ادمینی وجود ندارد</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        PAGE: SPECIALS
+        ============================================================ -->
+        <div class="page" id="page-specials">
+            <div class="page-header">
+                <button class="back-btn" onclick="navigateTo('page-home')">←</button>
+                <span class="title">⭐ ویژه‌ها</span>
+            </div>
+            <div class="settings-section">
+                <div class="add-row">
+                    <input class="row-input" type="text" id="specialInput" placeholder="یوزرنیم یا آیدی عددی..." />
+                    <button class="btn-add" onclick="addSpecial()">➕ افزودن ویژه</button>
+                </div>
+                <div class="item-list" id="specialsList">
+                    <div class="empty-state">هیچ کاربر ویژه‌ای وجود ندارد</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        PAGE: MUTES
+        ============================================================ -->
+        <div class="page" id="page-mutes">
+            <div class="page-header">
+                <button class="back-btn" onclick="navigateTo('page-home')">←</button>
+                <span class="title">🤐 سکوت‌ها</span>
+            </div>
+            <div class="settings-section">
+                <div class="add-row">
+                    <input class="row-input" type="text" id="muteInput" placeholder="یوزرنیم یا آیدی عددی..." />
+                    <button class="btn-add" onclick="addMute()">➕ افزودن سکوت</button>
+                </div>
+                <div class="item-list" id="mutesList">
+                    <div class="empty-state">هیچ کسی سکوت نیست</div>
+                </div>
+                <button class="clear-all-btn" onclick="clearAllMutes()">🗑️ پاک کردن همه</button>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        TOAST CONTAINER
+        ============================================================ -->
+        <div class="toast-container" id="toastContainer"></div>
+    </div>
+
+    <script>
+        // ================================================================
+        //  CONFIG
+        // ================================================================
+        const BASE_URL = "http://0.0.0.0:8080"; // برای هاست: آدرس هاست را جایگزین کنید
+
+        let authToken = localStorage.getItem('gm_token') || '';
+        let currentUser = localStorage.getItem('gm_user') || '';
+        let hasGroup = false;
+        let isOwner = false;
+        let authMode = 'login';
+        let selectedGroupId = null;
+        let selectedGroupName = '';
+        let currentVerificationCode = '';
+        let currentChatId = null;
+        let ownerCheckInterval = null;
+        let heartbeatInterval = null;
+        let rulesAccepted = localStorage.getItem('gm_rules_accepted') === 'true';
+        let phoneNumber = '';
+        let sessionString = '';
+
+        // ================================================================
+        //  LOCK LABELS (FA)
+        // ================================================================
+        const LOCK_LABELS_FA = {
+            "lock_links": "لینک",
+            "lock_forward": "فوروارد",
+            "photo": "عکس",
+            "video": "ویدیو",
+            "gif": "گیف",
+            "audio": "صدا",
+            "voice": "ویس",
+            "music": "آهنگ",
+            "document": "فایل",
+            "sticker": "استیکر",
+            "mention": "منشن",
+            "spam": "اسپم",
+            "text": "متن",
+            "emoji": "ایموجی",
+            "poll": "نظرسنجی",
+            "location": "لوکیشن",
+            "contact": "مخاطب",
+            "duplicate": "تکرار",
+            "reply": "ریپلای",
+            "edit": "ویرایش",
+            "lock_hyperlinks": "هایپرلینک",
+            "bad_words": "فحش",
+            "code_hang": "کدهنگی",
+            "group_locked": "قفل کامل گروه",
+        };
+
+        // ================================================================
+        //  THEME
+        // ================================================================
+        function getPreferredTheme() {
+            return localStorage.getItem('gm_theme') || 'light';
+        }
+
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('gm_theme', theme);
+        }
+        setTheme(getPreferredTheme());
+
+        // ================================================================
+        //  HELPERS
+        // ================================================================
+        function showToast(msg, type = 'success') {
+            const c = document.getElementById('toastContainer');
+            const t = document.createElement('div');
+            t.className = 'toast ' + type;
+            t.innerHTML = msg;
+            c.appendChild(t);
+            setTimeout(() => t.classList.add('show'), 10);
+            setTimeout(() => {
+                t.classList.remove('show');
+                setTimeout(() => t.remove(), 400);
+            }, 3500);
+        }
+
+        function getHeaders() {
+            return {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + authToken
+            };
+        }
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            document.getElementById('loginTab').className = (mode === 'login') ? 'active' : '';
+            document.getElementById('registerTab').className = (mode === 'register') ? 'active' : '';
+            document.getElementById('authBtn').textContent = (mode === 'login') ? 'ورود' : 'ثبت نام';
+        }
+
+        // ================================================================
+        //  ROUTING (hash-based SPA)
+        // ================================================================
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById(pageId);
+            if (target) target.classList.add('active');
+            if (pageId === 'page-auth') {
+                window.location.hash = '#login';
+            } else if (pageId === 'page-accept') {
+                window.location.hash = '#accept';
+            } else if (pageId === 'page-phone-login') {
+                window.location.hash = '#phone-login';
+            } else {
+                const hash = pageId.replace('page-', '');
+                window.location.hash = hash;
+            }
+            if (pageId === 'page-locks') loadLocks();
+            if (pageId === 'page-filters') loadFilters();
+            if (pageId === 'page-learning') loadLearning();
+            if (pageId === 'page-admins') loadAdmins();
+            if (pageId === 'page-specials') loadSpecials();
+            if (pageId === 'page-mutes') loadMutes();
+        }
+
+        window.addEventListener('hashchange', function() {
+            const hash = window.location.hash.replace('#', '') || 'login';
+            let pageId = 'page-' + hash;
+            if (hash === 'login') pageId = 'page-auth';
+            if (hash === 'accept') pageId = 'page-accept';
+            if (hash === 'phone-login') pageId = 'page-phone-login';
+            if (hash === 'groups') pageId = 'page-groups';
+            if (hash === 'code') pageId = 'page-code';
+            if (hash === 'home') pageId = 'page-home';
+            if (hash === 'locks') pageId = 'page-locks';
+            if (hash === 'filters') pageId = 'page-filters';
+            if (hash === 'learning') pageId = 'page-learning';
+            if (hash === 'admins') pageId = 'page-admins';
+            if (hash === 'specials') pageId = 'page-specials';
+            if (hash === 'mutes') pageId = 'page-mutes';
+            if (document.getElementById(pageId)) {
+                navigateTo(pageId);
+            }
+        });
+
+        // ================================================================
+        //  ACCEPT RULES
+        // ================================================================
+        function acceptRules() {
+            localStorage.setItem('gm_rules_accepted', 'true');
+            rulesAccepted = true;
+            navigateTo('page-phone-login');
+        }
+
+        function rejectRules() {
+            localStorage.removeItem('gm_rules_accepted');
+            localStorage.removeItem('gm_token');
+            localStorage.removeItem('gm_user');
+            authToken = '';
+            currentUser = '';
+            rulesAccepted = false;
+            showToast('❌ شما قوانین را نپذیرفتید.', 'error');
+            navigateTo('page-auth');
+        }
+
+        // ================================================================
+        //  PHONE LOGIN (ورود با شماره موبایل)
+        // ================================================================
+        function showPhoneStatus(el, msg, type = 'info') {
+            el.textContent = msg;
+            el.className = 'phone-status ' + type;
+        }
+
+        function showPhoneStep(step) {
+            if (step === 'phone') {
+                document.getElementById('phoneStep').classList.remove('hidden');
+                document.getElementById('codeStep').classList.add('hidden');
+                document.getElementById('sessionResult').classList.add('hidden');
+            } else if (step === 'code') {
+                document.getElementById('phoneStep').classList.add('hidden');
+                document.getElementById('codeStep').classList.remove('hidden');
+                document.getElementById('sessionResult').classList.add('hidden');
+            } else if (step === 'session') {
+                document.getElementById('phoneStep').classList.add('hidden');
+                document.getElementById('codeStep').classList.add('hidden');
+                document.getElementById('sessionResult').classList.remove('hidden');
+            }
+        }
+
+        function backToPhoneStep() {
+            showPhoneStep('phone');
+            document.getElementById('codeInput').value = '';
+            showPhoneStatus(document.getElementById('codeStatus'), '', 'info');
+            document.getElementById('phoneInput').focus();
+        }
+
+        async function sendPhoneCode() {
+            const phone = document.getElementById('phoneInput').value.trim();
+            if (!phone || phone.length < 10) {
+                showPhoneStatus(document.getElementById('phoneStatus'), '⚠️ لطفاً شماره موبایل معتبر وارد کنید', 'error');
+                return;
+            }
+
+            phoneNumber = phone;
+
+            const statusEl = document.getElementById('phoneStatus');
+            const btn = document.getElementById('sendCodeBtn');
+            showPhoneStatus(statusEl, '⏳ در حال ارسال کد تایید...', 'info');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading-spinner"></span> در حال ارسال...';
+
+            try {
+                const res = await fetch(`${BASE_URL}/login_with_phone`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone: phoneNumber })
+                });
+                const data = await res.json();
+
+                if (data.ok) {
+                    showPhoneStatus(statusEl, '✅ کد تایید به شماره شما ارسال شد!', 'success');
+                    showPhoneStep('code');
+                    document.getElementById('codeInput').focus();
+                } else {
+                    showPhoneStatus(statusEl, '❌ ' + data.message, 'error');
+                }
+            } catch (e) {
+                showPhoneStatus(statusEl, '❌ خطا در ارتباط با سرور: ' + e.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '📤 دریافت کد تایید';
+            }
+        }
+
+        async function verifyPhoneCode() {
+            const code = document.getElementById('codeInput').value.trim();
+            if (!code || code.length < 4) {
+                showPhoneStatus(document.getElementById('codeStatus'), '⚠️ لطفاً کد تایید را وارد کنید', 'error');
+                return;
+            }
+
+            const statusEl = document.getElementById('codeStatus');
+            const btn = document.getElementById('verifyBtn');
+            showPhoneStatus(statusEl, '⏳ در حال تایید کد...', 'info');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading-spinner"></span> در حال تایید...';
+
+            try {
+                const res = await fetch(`${BASE_URL}/verify_phone_code`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone: phoneNumber, code: code })
+                });
+                const data = await res.json();
+
+                if (data.ok && data.session) {
+                    sessionString = data.session;
+                    showPhoneStatus(statusEl, '✅ تایید شد! سشن شما آماده است.', 'success');
+                    document.getElementById('sessionDisplay').textContent = sessionString;
+                    showPhoneStep('session');
+                    // ذخیره سشن برای استفاده بعدی
+                    localStorage.setItem('gm_session', sessionString);
+                } else {
+                    showPhoneStatus(statusEl, '❌ ' + data.message, 'error');
+                    document.getElementById('codeInput').value = '';
+                    document.getElementById('codeInput').focus();
+                }
+            } catch (e) {
+                showPhoneStatus(statusEl, '❌ خطا در تایید کد: ' + e.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '✅ تایید کد';
+            }
+        }
+
+        function copySession() {
+            const text = document.getElementById('sessionDisplay').textContent;
+            if (!text || text === 'در حال دریافت...') {
+                showToast('⚠️ سشنی برای کپی وجود ندارد', 'error');
+                return;
+            }
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('✅ سشن کپی شد!');
+                }).catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const input = document.createElement('input');
+            input.value = text;
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand('copy');
+            document.body.removeChild(input);
+            showToast('✅ سشن کپی شد!');
+        }
+
+        function goHomeAfterLogin() {
+            // لاگین خودکار با سشن دریافت شده
+            if (sessionString) {
+                // ذخیره سشن در سرور
+                fetch(`${BASE_URL}/save_session`, {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({ session_string: sessionString })
+                }).then(() => {
+                    // راه‌اندازی ربات
+                    fetch(`${BASE_URL}/start_all`, {
+                        method: 'POST',
+                        headers: getHeaders(),
+                        body: JSON.stringify({})
+                    }).then(() => {
+                        navigateTo('page-home');
+                        loadGroupSettings();
+                        updateOwnerStatus();
+                        startOwnerCheck();
+                        startHeartbeat();
+                        updateOnlineStatus();
+                        setInterval(updateOnlineStatus, 5000);
+                    });
+                });
+            } else {
+                navigateTo('page-home');
+                loadGroupSettings();
+                updateOwnerStatus();
+                startOwnerCheck();
+                startHeartbeat();
+                updateOnlineStatus();
+                setInterval(updateOnlineStatus, 5000);
+            }
+        }
+
+        function changePhoneLogin() {
+            navigateTo('page-phone-login');
+            backToPhoneStep();
+        }
+
+        // ================================================================
+        //  CHANGE GROUP / SESSION
+        // ================================================================
+        function changeGroup() {
+            navigateTo('page-groups');
+            loadGroups(true);
+        }
+
+        // ================================================================
+        //  HEARTBEAT (online/offline detection)
+        // ================================================================
+        function startHeartbeat() {
+            if (heartbeatInterval) clearInterval(heartbeatInterval);
+            heartbeatInterval = setInterval(async () => {
+                if (!authToken) return;
+                try {
+                    await fetch(BASE_URL + '/heartbeat', {
+                        method: 'POST',
+                        headers: getHeaders()
+                    });
+                } catch (e) { /* ignore */ }
+            }, 3000);
+        }
+
+        function stopHeartbeat() {
+            if (heartbeatInterval) {
+                clearInterval(heartbeatInterval);
+                heartbeatInterval = null;
+            }
+        }
+
+        window.addEventListener('beforeunload', function() {
+            if (authToken) {
+                navigator.sendBeacon(BASE_URL + '/offline', JSON.stringify({}));
+            }
+        });
+        window.addEventListener('pagehide', function() {
+            if (authToken) {
+                navigator.sendBeacon(BASE_URL + '/offline', JSON.stringify({}));
+            }
+        });
+
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                stopHeartbeat();
+            } else {
+                if (authToken) startHeartbeat();
+            }
+        });
+
+        async function updateOnlineStatus() {
+            if (!authToken || !currentUser) return;
+            try {
+                const res = await fetch(BASE_URL + '/get_status', {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({ username: currentUser })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    const dot = document.getElementById('statusDot');
+                    if (data.status === 'online') {
+                        dot.className = 'status-dot online';
+                    } else {
+                        dot.className = 'status-dot offline';
+                    }
+                }
+            } catch (e) { /* ignore */ }
+        }
+
+        // ================================================================
+        //  STOP ROBOT
+        // ================================================================
+        async function stopRobot() {
+            if (!authToken) {
+                showToast('❌ شما وارد نشده‌اید', 'error');
+                return;
+            }
+            if (!confirm('آیا از خاموش کردن ربات مطمئن هستید؟\nربات دیگر پیام‌ها را دریافت نخواهد کرد.')) return;
+
+            try {
+                const res = await fetch(BASE_URL + '/stop_bot', {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({})
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    showToast('✅ ربات با موفقیت خاموش شد', 'success');
+                } else {
+                    showToast('❌ ' + data.message, 'error');
+                }
+            } catch (e) {
+                showToast('❌ خطا در خاموش کردن ربات', 'error');
+            }
+        }
+
+        // ================================================================
+        //  AUTH
+        // ================================================================
+        async function authSubmit() {
+            const user = document.getElementById('authUser').value.trim();
+            const pass = document.getElementById('authPass').value.trim();
+            if (!user || !pass) {
+                showToast('لطفاً نام کاربری و رمز عبور را وارد کنید', 'error');
+                return;
+            }
+            const btn = document.getElementById('authBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading-spinner"></span>';
+            const msgEl = document.getElementById('authMsg');
+            msgEl.textContent = '';
+            msgEl.className = 'form-msg';
+
+            try {
+                const endpoint = (authMode === 'login') ? '/login' : '/register';
+                const res = await fetch(BASE_URL + endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: user, password: pass })
+                });
+                const data = await res.json();
+
+                if (data.ok) {
+                    if (authMode === 'login') {
+                        authToken = data.token;
+                        currentUser = data.username;
+                        hasGroup = data.has_group || false;
+                        isOwner = data.is_owner || false;
+                        localStorage.setItem('gm_token', authToken);
+                        localStorage.setItem('gm_user', currentUser);
+                        showToast('✅ ' + data.message);
+
+                        document.getElementById('homeName').textContent = currentUser;
+                        document.getElementById('homeAvatar').textContent = currentUser.charAt(0).toUpperCase();
+
+                        if (!rulesAccepted) {
+                            navigateTo('page-accept');
+                            btn.disabled = false;
+                            btn.textContent = (authMode === 'login') ? 'ورود' : 'ثبت نام';
+                            return;
+                        }
+
+                        if (hasGroup) {
+                            navigateTo('page-home');
+                            loadGroupSettings();
+                            updateOwnerStatus();
+                            startOwnerCheck();
+                            startHeartbeat();
+                            updateOnlineStatus();
+                            setInterval(updateOnlineStatus, 5000);
+                        } else if (data.has_session) {
+                            navigateTo('page-groups');
+                            if (data.groups && data.groups.length > 0) {
+                                displayGroups(data.groups);
+                            } else {
+                                loadGroups();
+                            }
+                            startHeartbeat();
+                        } else {
+                            navigateTo('page-phone-login');
+                            startHeartbeat();
+                        }
+                    } else {
+                        showToast('✅ ' + data.message);
+                        document.getElementById('authUser').value = '';
+                        document.getElementById('authPass').value = '';
+                        setAuthMode('login');
+                        msgEl.textContent = '✅ ثبت نام موفق! اکنون وارد شوید.';
+                        msgEl.className = 'form-msg success';
+                    }
+                } else {
+                    showToast('❌ ' + data.message, 'error');
+                    msgEl.textContent = '❌ ' + data.message;
+                    msgEl.className = 'form-msg error';
+                }
+            } catch (e) {
+                showToast('❌ خطا در ارتباط با سرور', 'error');
+                msgEl.textContent = '❌ خطا در ارتباط با سرور';
+                msgEl.className = 'form-msg error';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = (authMode === 'login') ? 'ورود' : 'ثبت نام';
+            }
+        }
+
+        async function checkAuth() {
+            if (!authToken) {
+                navigateTo('page-auth');
+                return false;
+            }
+            try {
+                const res = await fetch(BASE_URL + '/check_auth', {
+                    headers: { 'Authorization': 'Bearer ' + authToken }
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    currentUser = data.username;
+                    hasGroup = data.has_group || false;
+                    isOwner = data.is_owner || false;
+                    localStorage.setItem('gm_user', currentUser);
+                    document.getElementById('homeName').textContent = currentUser;
+                    document.getElementById('homeAvatar').textContent = currentUser.charAt(0).toUpperCase();
+
+                    if (!rulesAccepted) {
+                        navigateTo('page-accept');
+                        return true;
+                    }
+
+                    if (hasGroup) {
+                        navigateTo('page-home');
+                        loadGroupSettings();
+                        updateOwnerStatus();
+                        startOwnerCheck();
+                        startHeartbeat();
+                        updateOnlineStatus();
+                        setInterval(updateOnlineStatus, 5000);
+                    } else if (data.has_session) {
+                        navigateTo('page-groups');
+                        loadGroups();
+                        startHeartbeat();
+                    } else {
+                        navigateTo('page-phone-login');
+                        startHeartbeat();
+                    }
+                    return true;
+                } else {
+                    authToken = '';
+                    localStorage.removeItem('gm_token');
+                    localStorage.removeItem('gm_user');
+                    navigateTo('page-auth');
+                    return false;
+                }
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function logout() {
+            if (!authToken) return;
+            navigator.sendBeacon(BASE_URL + '/offline', JSON.stringify({}));
+            fetch(BASE_URL + '/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + authToken } })
+                .catch(() => {});
+            authToken = '';
+            currentUser = '';
+            localStorage.removeItem('gm_token');
+            localStorage.removeItem('gm_user');
+            localStorage.removeItem('gm_rules_accepted');
+            localStorage.removeItem('gm_session');
+            rulesAccepted = false;
+            if (ownerCheckInterval) clearInterval(ownerCheckInterval);
+            stopHeartbeat();
+            navigateTo('page-auth');
+            showToast('✅ خارج شدید');
+        }
+
+        // ================================================================
+        //  GROUPS
+        // ================================================================
+        function displayGroups(groups) {
+            const container = document.getElementById('groupsContainer');
+            container.innerHTML = '';
+            if (!groups || groups.length === 0) {
+                container.innerHTML = `
+                    <div class="no-group">
+                        ❌ هیچ گروهی یافت نشد!<br><br>
+                        ⚠️ لطفاً ربات را به گروه خود اضافه کنید.
+                        <br><br>
+                        <button class="retry-btn" onclick="loadGroups(true)">🔄 مجدد</button>
+                    </div>
+                `;
+                return;
+            }
+            groups.forEach(g => {
+                const div = document.createElement('div');
+                div.className = 'group-item';
+                div.innerHTML = `
+                    <div>
+                        <div class="name">📁 ${g.name}</div>
+                        <div class="id">آیدی: ${g.id}</div>
+                    </div>
+                    <button class="select-btn" onclick="selectGroup('${g.id}', '${g.name}')">انتخاب</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        async function loadGroups(refresh = false) {
+            const container = document.getElementById('groupsContainer');
+            container.innerHTML = '<div class="no-group">⏳ در حال بارگذاری گروه‌ها...</div>';
+
+            try {
+                const url = BASE_URL + '/get_groups' + (refresh ? '?refresh=true' : '');
+                const res = await fetch(url, {
+                    headers: getHeaders()
+                });
+                const data = await res.json();
+
+                if (data.ok && data.groups && data.groups.length > 0) {
+                    displayGroups(data.groups);
+                } else {
+                    container.innerHTML = `
+                        <div class="no-group">
+                            ❌ هیچ گروهی یافت نشد!<br><br>
+                            ⚠️ لطفاً ربات را به گروه خود اضافه کنید.
+                            <br><br>
+                            <button class="retry-btn" onclick="loadGroups(true)">🔄 مجدد</button>
+                        </div>
+                    `;
+                }
+            } catch (e) {
+                container.innerHTML = `
+                    <div class="no-group">
+                        ❌ خطا در دریافت گروه‌ها
+                        <br><br>
+                        <button class="retry-btn" onclick="loadGroups(true)">🔄 تلاش مجدد</button>
+                    </div>
+                `;
+                showToast('❌ خطا در دریافت گروه‌ها', 'error');
+            }
+        }
+
+        function selectGroup(groupId, groupName) {
+            selectedGroupId = groupId;
+            selectedGroupName = groupName;
+            document.getElementById('codeTitle').textContent = 'گروه: ' + groupName;
+            document.getElementById('codeDesc').textContent = 'کد زیر را کپی کنید و در گروه ارسال کنید';
+            document.getElementById('verificationCode').textContent = '------';
+            document.getElementById('codeMsg').textContent = '';
+            navigateTo('page-code');
+            registerGroup(groupId);
+        }
+
+        async function registerGroup(groupId) {
+            const password = prompt('یک کلمه عبور برای گروه وارد کنید (حداقل ۴ کاراکتر):');
+            if (!password || password.length < 4) {
+                showToast('کلمه عبور باید حداقل ۴ کاراکتر باشد', 'error');
+                navigateTo('page-groups');
+                return;
+            }
+
+            try {
+                const res = await fetch(BASE_URL + '/select_group', {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({
+                        group_id: parseInt(groupId),
+                        password: password
+                    })
+                });
+                const data = await res.json();
+
+                if (data.ok) {
+                    currentChatId = parseInt(groupId);
+                    showToast('✅ ' + data.message);
+                    if (data.verification_code) {
+                        currentVerificationCode = data.verification_code;
+                        document.getElementById('verificationCode').textContent = currentVerificationCode;
+                        document.getElementById('codeMsg').textContent = '✅ کد تایید: ' + currentVerificationCode;
+                        document.getElementById('codeMsg').className = 'form-msg success';
+                        showToast('🔑 کد تایید: ' + currentVerificationCode, 'info');
+                    }
+                } else {
+                    showToast('❌ ' + data.message, 'error');
+                    document.getElementById('codeMsg').textContent = '❌ ' + data.message;
+                    document.getElementById('codeMsg').className = 'form-msg error';
+                    navigateTo('page-groups');
+                }
+            } catch (e) {
+                showToast('❌ خطا: ' + e.message, 'error');
+                navigateTo('page-groups');
+            }
+        }
+
+        // ================================================================
+        //  COPY CODE (for ownership verification)
+        // ================================================================
+        function copyCode() {
+            const code = document.getElementById('verificationCode').textContent;
+            if (code === '------') {
+                showToast('❌ کدی برای کپی وجود ندارد', 'error');
+                return;
+            }
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(code).then(() => {
+                    showToast('✅ کد کپی شد! آن را در گروه ارسال کنید', 'success');
+                }).catch(() => fallbackCopy(code));
+            } else {
+                fallbackCopy(code);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const input = document.createElement('input');
+            input.value = text;
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand('copy');
+            document.body.removeChild(input);
+            showToast('✅ کد کپی شد! آن را در گروه ارسال کنید', 'success');
+        }
+
+        // ================================================================
+        //  GO HOME AFTER CODE
+        // ================================================================
+        function goHomeAfterCode() {
+            navigateTo('page-home');
+            loadGroupSettings();
+            updateOwnerStatus();
+            startOwnerCheck();
+        }
+
+        // ================================================================
+        //  LOAD GROUP SETTINGS
+        // ================================================================
+        async function loadGroupSettings() {
+            try {
+                const res = await fetch(BASE_URL + '/group_settings', {
+                    headers: getHeaders()
+                });
+                const data = await res.json();
+                if (data.ok && data.group) {
+                    currentChatId = data.group.chat_id;
+                    document.getElementById('groupTitle').textContent = data.group.title || 'گروه';
+                    const badge = document.getElementById('groupBadge');
+                    if (isOwner) {
+                        badge.textContent = 'مالک';
+                        badge.className = 'badge owner';
+                    } else if (data.group.active) {
+                        badge.textContent = 'فعال';
+                        badge.className = 'badge active';
+                    } else {
+                        badge.textContent = 'در انتظار';
+                        badge.className = 'badge waiting';
+                    }
+                }
+            } catch (e) { /* ignore */ }
+            updateOwnerStatus();
+        }
+
+        // ================================================================
+        //  UPDATE OWNER STATUS
+        // ================================================================
+        async function updateOwnerStatus() {
+            try {
+                const res = await fetch(BASE_URL + '/check_owner', {
+                    headers: getHeaders()
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    isOwner = data.is_owner;
+                    const icon = document.getElementById('ownerIcon');
+                    const text = document.getElementById('ownerStatusText');
+                    const sub = document.getElementById('ownerSubText');
+                    const badge = document.getElementById('groupBadge');
+
+                    if (isOwner) {
+                        icon.textContent = '👑';
+                        text.textContent = '✅ شما مالک این گروه هستید!';
+                        text.className = 'status-text owner';
+                        sub.textContent = 'ربات با موفقیت فعال شد';
+                        badge.textContent = 'مالک';
+                        badge.className = 'badge owner';
+                    } else {
+                        icon.textContent = '⏳';
+                        text.textContent = 'در انتظار تایید مالکیت...';
+                        text.className = 'status-text waiting';
+                        sub.textContent = 'کد را در گروه ارسال کنید تا مالک شوید';
+                        badge.textContent = 'در انتظار';
+                        badge.className = 'badge waiting';
+                    }
+                }
+            } catch (e) { /* ignore */ }
+        }
+
+        // ================================================================
+        //  START OWNER CHECK (polling)
+        // ================================================================
+        function startOwnerCheck() {
+            if (ownerCheckInterval) clearInterval(ownerCheckInterval);
+            ownerCheckInterval = setInterval(() => {
+                const home = document.getElementById('page-home');
+                if (home && home.classList.contains('active')) {
+                    updateOwnerStatus();
+                    if (isOwner) {
+                        clearInterval(ownerCheckInterval);
+                        ownerCheckInterval = null;
+                    }
+                } else {
+                    clearInterval(ownerCheckInterval);
+                    ownerCheckInterval = null;
+                }
+            }, 5000);
+        }
+
+        // ================================================================
+        //  START ACTIVITY
+        // ================================================================
+        async function startActivity() {
+            const btn = document.getElementById('btnStart');
+            btn.disabled = true;
+            btn.textContent = '⏳ در حال روشن کردن...';
+
+            if (!isOwner) {
+                showToast('❌ ابتدا باید مالکیت گروه را تایید کنید!', 'error');
+                btn.disabled = false;
+                btn.innerHTML = '▶ شروع فعالیت';
+                return;
+            }
+
+            showToast('⏳ در حال شروع فعالیت...', 'info');
+            try {
+                const res = await fetch(BASE_URL + '/start_all', {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({})
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    showToast('✅ ' + data.message);
+                    loadGroupSettings();
+                } else {
+                    showToast('❌ ' + data.message, 'error');
+                }
+            } catch (e) {
+                showToast('❌ خطا در شروع فعالیت', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '▶ شروع فعالیت';
+            }
+        }
+
+        // ================================================================
+        //  LOCKS
+        // ================================================================
+        async function loadLocks() {
+            const container = document.getElementById('locksContainer');
+            container.innerHTML = '<div class="empty-state">⏳ در حال بارگذاری...</div>';
+
+            try {
+                const res = await fetch(BASE_URL + '/get_locks', {
+                    headers: getHeaders()
+                });
+                const data = await res.json();
+                if (data.ok && data.locks) {
+                    container.innerHTML = '';
+                    for (const [key, value] of Object.entries(data.locks)) {
+                        const label = LOCK_LABELS_FA[key] || key;
+                        const div = document.createElement('div');
+                        div.className = 'settings-card';
+                        div.innerHTML = `
+                            <div class="label">${label}</div>
+                            <div class="toggle-switch ${value ? 'active' : ''}" onclick="toggleLock('${key}', ${!value})">
+                                <div class="thumb"></div>
+                            </div>
+                        `;
+                        container.appendChild(div);
+                    }
+                } else {
+                    container.innerHTML = '<div class="empty-state">❌ خطا در دریافت قفل‌ها</div>';
+                }
+            } catch (e) {
+                container.innerHTML = '<div class="empty-state">❌ خطا در دریافت قفل‌ها</div>';
+                showToast('❌ خطا در دریافت قفل‌ها', 'error');
+            }
+        }
+
+        async function toggleLock(lockName, value) {
+            try {
+                const res = await fetch(BASE_URL + '/toggle_lock', {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({ lock_name: lockName, value: value })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    const label = LOCK_LABELS_FA[lockName] || lockName;
+                    showToast('✅ قفل ' + label + ' ' + (value ? 'فعال' : 'غیرفعال') + ' شد', 'success');
+                    loadLocks();
+                } else {
+                    showToast('❌ خطا در تغییر قفل', 'error');
+                }
+            } catch (e) {
+                showToast('❌ خطا در تغییر قفل', 'error');
+            }
+        }
+
+        // ================================================================
+        //  FILTERS
+        // ================================================================
+        async function loadFilters() {
+            const list = document.getElementById('filtersList');
+            list.innerHTML = '<div class="empty-state">⏳ در حال بارگذاری...</div>';
+
+            try {
+                const res = await fetch(BASE_URL + '/get_filters', {
+                    headers: getHeaders()
+                });
+                const data = await res.json();
+                if (data.ok && data.filters && data.filters.length > 0) {
+                    list.innerHTML = '';
+                    data.filters.forEach(word => {
+                        const div = document.createElement('div');
+                        div.className = 'item';
+                        div.innerHTML = `
+                            <span class="text">${word}</span>
+                            <button class="remove-btn" onclick="removeFilter('${word}')">✕</button>
+                        `;
+                        list.appendChild(div);
+                    });
+                } else {
+                    list.innerHTML = '<div class="empty-state">هیچ کلمه‌ای فیلتر نشده</div>';
+                }
+            } catch (e) {
+                list.innerHTML = '<div class="empty-state">❌ خطا در دریافت فیلترها</div>';
+                showToast('❌ خطا در دریافت فیلترها', 'error');
+            }
+        }
+
+        async function addFilter() {
+            const input = document.getElementById('filterInput');
+            const word = input.value.trim();
+            if (!word) {
+                showToast('لطفاً کلمه را وارد کنید', 'error');
+                return;
+            }
+            try {
+                const res = await fetch(BASE_URL + '/add_filter', {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({ word: word })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    showToast('✅ «' + word + '» به فیلتر اضافه شد', 'success');
+                    input.value = '';
+                    loadFilters();
+                } else {
+                    showToast('❌ خطا در اضافه کردن فیلتر', 'error');
+                }
+            } catch (e) {
+                showToast('❌ خطا در اضافه کردن فیلتر', 'error');
+            }
+        }
+
+        async function removeFilter(word) {
+            try {
+                const res = await fetch(BASE_URL + '/remove_filter', {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({ word: word })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    showToast('✅ «' + word + '» از فیلتر حذف شد', 'success');
+                    loadFilters();
+                } else {
+                    showToast('❌ خطا در حذف فیلتر', 'error');
+                }
+            } catch (e) {
+                showToast('❌ خطا در حذف فیلتر', 'error');
+            }
+        }
+
+        async function clearAllFilters() {
+            if (!confirm('آیا از پاک کردن همه فیلترها مطمئن هستید؟')) return;
+            try {
+                const res = await fetch(BASE_URL + '/clear_filters', {
+                    method: 'POST',
+                    headers: getHeaders()
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    showToast('✅ همه فیلترها پاک شدند', 'success');
+                    loadFilters();
+                } else {
+                    showToast('❌ خطا در پاک کردن فیلترها', 'error');
+                }
+            } catch (e) {
+                showToast('❌ خطا در پاک کردن فیلترها', 'error');
+            }
+        }
+
+        // ================================================================
+        //  LEARNING (three separate rows)
+        // ================================================================
+        async function loadLearning() {
+            const list = document.getElementById('learningList');
+            list.innerHTML = '<div class="empty-state">⏳ در حال بارگذاری...</div>';
+
+            try {
+                const res = await fetch(BASE_URL + '/get_learning', {
+                    headers: getHeaders()
+                });
+                const data = await res.json();
+                if (data.ok && data.learning) {
+                    const entries = Object.entries(data.learning);
+                    if (entries.length > 0) {
+                        list.innerHTML = '';
+                        entries.forEach(([trigger, info]) => {
+                            const response = info.content || info;
+                            const div = document.createElement('div');
+                            div.className = 'item';
+                            div.innerHTML = `
+                                <span class="text"><strong>${trigger}</strong> → ${response}</span>
+                                <button class="remove-btn" onclick="removeLearning('${trigger}')">✕</button>
+                            `;
+                            list.appendChild(div);
+                        });
+                    } else {
+                        list.innerHTML = '<div class="empty-state">هیچ چیزی یاد گرفته نشده</div>';
+                    }
+                } else {
+                    list.innerHTML = '<div class="empty-state">❌ خطا در دریافت یادگیری‌ها</div>';
+                }
+            } catch (e) {
+                list.innerHTML = '<div class="empty-state">❌ خطا در دریافت یادگیری‌ها</div>';
+                showToast('❌ خطا در دریافت یادگیری‌ها', 'error');
+            }
+        }
+
+        async function addLearning() {
+            const trigger = document.getElementById('learnTrigger').value.trim();
+            const response = document.getElementById('learnResponse').value.trim();
+            if (!trigger || !response) {
+                showToast('لطفاً کلمه و پاسخ را وارد کنید', 'error');
+                return;
+            }
+            try {
+                const res = await fetch(BASE_URL + '/add_learning', {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({ trigger: trigger, response: response })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    showToast('✅ «' + trigger + '» یاد گرفته شد', 'success');
+                    document.getElementById('learnTrigger').value = '';
+                    document.getElementById('learnResponse').value = '';
+                    loadLearning();
+                } else {
+                    showToast('❌ خطا در اضافه کردن یادگیری', 'error');
+                }
+            } catch (e) {
+                showToast('❌ خطا در اضافه کردن یادگیری', 'error');
+            }
+        }
+
+        async function removeLearning(trigger) {
+            try {
+                const res = await fetch(BASE_URL + '/remove_learning', {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({ trigger: trigger })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    showToast('✅ «' + trigger + '» از یادگیری حذف شد', 'success');
+                    loadLearning();
+                } else {
+                    showToast('❌ خطا در حذف یادگیری', 'error');
+                }
+            } catch (e) {
+                showToast('❌ خطا در حذف یادگیری', 'error');
+            }
+        }
+
+        async function clearAllLearning() {
+            if (!confirm('آیا از پاک کردن همه یادگیری‌ها مطمئن هستید؟')) return;
+            try {
+                const res = await fetch(BASE_URL + '/clear_learning', {
+                    method: 'POST',
+                    headers: getHeaders()
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    showToast('✅ همه یادگیری‌ها پاک شدند', 'success');
+                    loadLearning();
+                } else {
+                    showToast('❌ خطا در پاک کردن یادگیری‌ها', 'error');
+                }
+            } catch (e) {
+                showToast('❌ خطا در پاک کردن یادگیری‌ها', 'error');
+            }
+        }
+
+        // ================================================================
+        //  RESOLVE USER (helper)
+        // ================================================================
+        async function resolveUsername(username) {
+            try {
+                const res = await fetch(BASE_URL + '/resolve_user', {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({ username: username })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    return { ok: true, user_id: data.user_id, name: data.name };
+                } else {
+                    return { ok: false, message: data.message };
+                }
+            } catch (e) {
+                return { ok: false, message: 'خطا در ارتباط با سرور' };
+            }
+        }
+
+        // ================================================================
+        //  ADMINS (with username support)
+        // ================================================================
+        async function loadAdmins() {
+            const list = document.getElementById('adminsList');
+            list.innerHTML = '<div class="empty-state">⏳ در حال بارگذاری...</div>';
+
+            try {
+                const res = await fetch(BASE_URL + '/get_admins', {
+                    headers: getHeaders()
+                });
+                const data = await res.json();
+                if (data.ok && data.admins && data.admins.length > 0) {
+                    list.innerHTML = '';
+                    data.admins.forEach(admin => {
+                        const div = document.createElement('div');
+                        div.className = 'item';
+                        div.innerHTML = `
+                            <span class="text">👑 ${admin}</span>
+                            <button class="remove-btn" onclick="removeAdmin('${admin}')">✕</button>
+                        `;
+                        list.appendChild(div);
+                    });
+                } else {
+                    list.innerHTML = '<div class="empty-state">هیچ ادمینی وجود ندارد</div>';
+                }
+            } catch (e) {
+                list.innerHTML = '<div class="empty-state">❌ خطا در دریافت ادمین‌ها</div>';
+                showToast('❌ خطا در دریافت ادمین‌ها', 'error');
+            }
+        }
+
+        async function addAdmin() {
+            const input = document.getElementById('adminInput');
+            const val = input.value.trim();
+            if (!val) {
+                showToast('لطفاً یوزرنیم یا آیدی عددی کاربر را وارد کنید', 'error');
+                return;
+            }
+
+            if (/^\d+$/.test(val)) {
+                try {
+                    const res = await fetch(BASE_URL + '/add_admin', {
+                        method: 'POST',
+                        headers: getHeaders(),
+                        body: JSON.stringify({ user_id: val })
+                    });
+                    const data = await res.json();
+                    if (data.ok) {
+                        showToast('✅ ادمین با موفقیت اضافه شد', 'success');
+                        input.value = '';
+                        loadAdmins();
+                    } else {
+                        showToast('❌ خطا در اضافه کردن ادمین', 'error');
+                    }
+                } catch (e) {
+                    showToast('❌ خطا در اضافه کردن ادمین', 'error');
+                }
+                return;
+            }
+
+            const result = await resolveUsername(val);
+            if (!result.ok) {
+                showToast('❌ ' + result.message, 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(BASE_URL + '/add_admin', {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({ user_id: result.user_id })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    showToast(`✅ ادمین "${result.name}" با موفقیت اضافه شد`, 'success');
+                    input.value = '';
+                    loadAdmins();
+                } else {
+                    showToast('❌ خطا در اضافه کردن ادمین', 'error');
+                }
+            } catch (e) {
+                showToast('❌ خطا در اضافه کردن ادمین', 'error');
+            }
+        }
+
+        async function removeAdmin(userId) {
+            if (!confirm('آیا از حذف این ادمین مطمئن هستید؟')) return;
+            try {
+                const res = await fetch(BASE_URL + '/remove_admin', {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({ user_id: userId })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    showToast('✅ ادمین با موفقیت حذف شد', 'success');
+                    loadAdmins();
+                } else {
+                    showToast('❌ خطا در حذف ادمین', 'error');
+                }
+            } catch (e) {
+                showToast('❌ خطا در حذف ادمین', 'error');
+            }
+        }
+
+        // ================================================================
+        //  SPECIALS (with username support)
+        // ================================================================
+        async function loadSpecials() {
+            const list = document.getElementById('specialsList');
+            list.innerHTML = '<div class="empty-state">⏳ در حال بارگذاری...</div>';
+
+            try {
+                const res = await fetch(BASE_URL + '/get_specials', {
+                    headers: getHeaders()
+                });
+                const data = await res.json();
+                if (data.ok && data.specials) {
+                    const entries = Object.entries(data.specials);
+                    if (entries.length > 0) {
+                        list.innerHTML = '';
+                        entries.forEach(([userId, info]) => {
+                            const div = document.createElement('div');
+                            div.className = 'item';
+                            div.innerHTML = `
+                                <span class="text">⭐ ${userId}</span>
+                                <button class="remove-btn" onclick="removeSpecial('${userId}')">✕</button>
+                            `;
+                            list.appendChild(div);
+                        });
+                    } else {
+                        list.innerHTML = '<div class="empty-state">هیچ کاربر ویژه‌ای وجود ندارد</div>';
+                    }
+                } else {
+                    list.innerHTML = '<div class="empty-state">❌ خطا در دریافت ویژه‌ها</div>';
+                }
+            } catch (e) {
+                list.innerHTML = '<div class="empty-state">❌ خطا در دریافت ویژه‌ها</div>';
+                showToast('❌ خطا در دریافت ویژه‌ها', 'error');
+            }
+        }
+
+        async function addSpecial() {
+            const input = document.getElementById('specialInput');
+            const val = input.value.trim();
+            if (!val) {
+                showToast('لطفاً یوزرنیم یا آیدی عددی کاربر را وارد کنید', 'error');
+                return;
+            }
+
+            if (/^\d+$/.test(val)) {
+                try {
+                    const res = await fetch(BASE_URL + '/add_special', {
+                        method: 'POST',
+                        headers: getHeaders(),
+                        body: JSON.stringify({ user_id: val, reason: '' })
+                    });
+                    const data = await res.json();
+                    if (data.ok) {
+                        showToast('✅ کاربر ویژه اضافه شد', 'success');
+                        input.value = '';
+                        loadSpecials();
+                    } else {
+                        showToast('❌ خطا در اضافه کردن ویژه', 'error');
+                    }
+                } catch (e) {
+                    showToast('❌ خطا در اضافه کردن ویژه', 'error');
+                }
+                return;
+            }
+
+            const result = await resolveUsername(val);
+            if (!result.ok) {
+                showToast('❌ ' + result.message, 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(BASE_URL + '/add_special', {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({ user_id: result.user_id, reason: '' })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    showToast(`✅ کاربر ویژه "${result.name}" اضافه شد`, 'success');
+                    input.value = '';
+                    loadSpecials();
+                } else {
+                    showToast('❌ خطا در اضافه کردن ویژه', 'error');
+                }
+            } catch (e) {
+                showToast('❌ خطا در اضافه کردن ویژه', 'error');
+            }
+        }
+
+        async function removeSpecial(userId) {
+            if (!confirm('آیا از حذف این کاربر ویژه مطمئن هستید؟')) return;
+            try {
+                const res = await fetch(BASE_URL + '/remove_special', {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({ user_id: userId })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    showToast('✅ کاربر ویژه حذف شد', 'success');
+                    loadSpecials();
+                } else {
+                    showToast('❌ خطا در حذف ویژه', 'error');
+                }
+            } catch (e) {
+                showToast('❌ خطا در حذف ویژه', 'error');
+            }
+        }
+
+        // ================================================================
+        //  MUTES (with username support)
+        // ================================================================
+        async function loadMutes() {
+            const list = document.getElementById('mutesList');
+            list.innerHTML = '<div class="empty-state">⏳ در حال بارگذاری...</div>';
+
+            try {
+                const res = await fetch(BASE_URL + '/get_mutes', {
+                    headers: getHeaders()
+                });
+                const data = await res.json();
+                if (data.ok && data.mutes) {
+                    const entries = Object.entries(data.mutes);
+                    if (entries.length > 0) {
+                        list.innerHTML = '';
+                        entries.forEach(([userId, reason]) => {
+                            const div = document.createElement('div');
+                            div.className = 'item';
+                            div.innerHTML = `
+                                <span class="text">🤐 ${userId} ${reason ? '— ' + reason : ''}</span>
+                                <button class="remove-btn" onclick="removeMute('${userId}')">✕</button>
+                            `;
+                            list.appendChild(div);
+                        });
+                    } else {
+                        list.innerHTML = '<div class="empty-state">هیچ کسی سکوت نیست</div>';
+                    }
+                } else {
+                    list.innerHTML = '<div class="empty-state">❌ خطا در دریافت سکوت‌ها</div>';
+                }
+            } catch (e) {
+                list.innerHTML = '<div class="empty-state">❌ خطا در دریافت سکوت‌ها</div>';
+                showToast('❌ خطا در دریافت سکوت‌ها', 'error');
+            }
+        }
+
+        async function addMute() {
+            const input = document.getElementById('muteInput');
+            const val = input.value.trim();
+            if (!val) {
+                showToast('لطفاً یوزرنیم یا آیدی عددی کاربر را وارد کنید', 'error');
+                return;
+            }
+
+            if (/^\d+$/.test(val)) {
+                try {
+                    const res = await fetch(BASE_URL + '/add_mute', {
+                        method: 'POST',
+                        headers: getHeaders(),
+                        body: JSON.stringify({ user_id: val, reason: '' })
+                    });
+                    const data = await res.json();
+                    if (data.ok) {
+                        showToast('✅ کاربر سکوت شد', 'success');
+                        input.value = '';
+                        loadMutes();
+                    } else {
+                        showToast('❌ خطا در افزودن سکوت', 'error');
+                    }
+                } catch (e) {
+                    showToast('❌ خطا در افزودن سکوت', 'error');
+                }
+                return;
+            }
+
+            const result = await resolveUsername(val);
+            if (!result.ok) {
+                showToast('❌ ' + result.message, 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(BASE_URL + '/add_mute', {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({ user_id: result.user_id, reason: '' })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    showToast(`✅ کاربر "${result.name}" سکوت شد`, 'success');
+                    input.value = '';
+                    loadMutes();
+                } else {
+                    showToast('❌ خطا در افزودن سکوت', 'error');
+                }
+            } catch (e) {
+                showToast('❌ خطا در افزودن سکوت', 'error');
+            }
+        }
+
+        async function removeMute(userId) {
+            if (!confirm('آیا از حذف این سکوت مطمئن هستید؟')) return;
+            try {
+                const res = await fetch(BASE_URL + '/remove_mute', {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({ user_id: userId })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    showToast('✅ سکوت کاربر حذف شد', 'success');
+                    loadMutes();
+                } else {
+                    showToast('❌ خطا در حذف سکوت', 'error');
+                }
+            } catch (e) {
+                showToast('❌ خطا در حذف سکوت', 'error');
+            }
+        }
+
+        async function clearAllMutes() {
+            if (!confirm('آیا از پاک کردن همه سکوت‌ها مطمئن هستید؟')) return;
+            try {
+                const res = await fetch(BASE_URL + '/clear_mutes', {
+                    method: 'POST',
+                    headers: getHeaders()
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    showToast('✅ همه سکوت‌ها پاک شدند', 'success');
+                    loadMutes();
+                } else {
+                    showToast('❌ خطا در پاک کردن سکوت‌ها', 'error');
+                }
+            } catch (e) {
+                showToast('❌ خطا در پاک کردن سکوت‌ها', 'error');
+            }
+        }
+
+        // ================================================================
+        //  INIT
+        // ================================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            setAuthMode('login');
+
+            const hash = window.location.hash.replace('#', '') || 'login';
+            if (hash === 'login') {
+                navigateTo('page-auth');
+            } else if (hash === 'accept') {
+                navigateTo('page-accept');
+            } else if (hash === 'phone-login') {
+                navigateTo('page-phone-login');
+            } else if (hash === 'groups') {
+                navigateTo('page-groups');
+                loadGroups();
+            } else if (hash === 'code') {
+                navigateTo('page-code');
+            } else if (hash === 'home') {
+                checkAuth();
+            } else if (hash === 'locks' || hash === 'filters' || hash === 'learning' ||
+                hash === 'admins' || hash === 'specials' || hash === 'mutes') {
+                if (!authToken) {
+                    navigateTo('page-auth');
+                } else {
+                    navigateTo('page-' + hash);
+                }
+            } else {
+                checkAuth();
+            }
+
+            if (authToken && document.getElementById('page-auth').classList.contains('active')) {
+                checkAuth();
+            }
+        });
+    </script>
+</body>
+  </html>
